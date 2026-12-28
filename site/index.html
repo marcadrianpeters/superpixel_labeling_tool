@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Superpixel labeling tool: pixel masks from a few strokes</title>
+<meta name="description" content="Free labeling tool for segmentation masks. Paint a few strokes, the rest is proposed. Runs in the browser, images stay on your computer. PNG and COCO export.">
+<link rel="canonical" href="https://marcadrianpeters.github.io/superpixel_labeling_tool/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://marcadrianpeters.github.io/superpixel_labeling_tool/">
+<meta property="og:title" content="Superpixel labeling tool"><meta property="og:description" content="Pixel masks from a few strokes. Free, in the browser, images stay on your computer.">
+<meta property="og:image" content="https://marcadrianpeters.github.io/superpixel_labeling_tool/og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<section class="top">
+  <div class="intro">
+    <p class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 10l6 1 3-7M10 11l-2 9M10 11l6 2 4-3M16 13l-1 7"/></svg>Superpixel labeling tool</p>
+    <h1>Pixel masks for your training images, from a few strokes</h1>
+    <p>Paint a little of two or more classes. Strokes snap to the edges, the rest is proposed.</p>
+    <p class="do"><a class="go" href="tool.html">Open the tool</a><a href="superpixel.html" download>Download it (one file, <!--SIZE--> KB)</a></p>
+    <p class="fine">Free, no account. Your images stay on your computer.<span class="phone"> On a phone you can try the tool with its example; for your own folders use a computer.</span></p>
+  </div>
+  <div class="live">
+    <canvas id="live" width="960" height="720" aria-busy="true" aria-label="Example picture of a leaf with a rust spot. Draw on it to label pieces."></canvas>
+    <span id="here" hidden>Draw over this spot</span>
+    <div class="bar">
+      <div class="chips" role="group" aria-label="Class to paint"><button data-class="1" aria-pressed="false"><i></i>Background</button><button data-class="2" aria-pressed="false"><i></i>Leaf</button><button data-class="3" aria-pressed="true"><i></i>Rust spot</button></div>
+      <output id="score"></output>
+      <div class="acts"><button id="undo" disabled>Undo</button><button id="again">Start over</button><button id="next" disabled>Accept, next picture</button></div>
+      <p id="say" role="status">Making the pieces</p>
+      <noscript><p>The live picture needs JavaScript.</p></noscript>
+    </div>
+  </div>
+</section>
+<main>
+  <section class="shot">
+    <h2>The full tool, with your own folder</h2>
+    <a href="tool.html"><img src="tool.webp" width="1280" height="800" alt="The labeling tool with a leaf picture: painted strokes, striped proposals and the class list" loading="lazy"></a>
+    <ul>
+      <li><b>Brush, eraser, closed outlines.</b> By superpixel, or exact to the pixel.</li>
+      <li><b>Your own classes.</b> Your names and colours, one class per pixel. Unlabelled pixels stay 0.</li>
+      <li><b>It learns across images.</b> Finished pictures improve the next proposal.</li>
+      <li><b>You decide.</b> A proposal is saved only after you accept it.</li>
+    </ul>
+  </section>
+  <section class="files">
+    <div><h2>Files your training code can read</h2><p>Labels are plain grey PNGs, the pixel value is the class number. Export adds COCO with run-length masks. Both open in OpenCV and pycocotools.</p><p>PNG, JPEG, TIFF, WebP, BMP and GIF go in, 16-bit images too.</p></div>
+<pre><b>my-images/</b>
+  leaf_01.png
+  <b>labels/</b>
+    leaf_01.png      <i>1 background, 2 leaf, 3 spot</i>
+    time.csv         <i>working time per image</i>
+  <b>superpixel_masks/</b>
+  superpixel.json    <i>classes and progress</i>
+  <b>export/</b>
+    coco.json</pre>
+  </section>
+  <div class="two">
+  <section class="facts">
+    <h2>Measured</h2>
+    <table>
+      <thead><tr><th scope="col">Simulated brush actions per image, equal mask quality</th><th scope="col">Median</th></tr></thead>
+      <tbody><tr><td>By hand, with superpixels</td><td>35.5</td></tr><tr><td>With proposals</td><td>6</td></tr><tr><td>With proposals, after earlier images</td><td>1</td></tr></tbody>
+    </table>
+    <p>Median of six computed pictures like the one above, whose true mask is known. Real photos will be harder. Check small classes: learned only from earlier pictures, the first proposal overlapped the small spot by 0.90 on average, at worst 0.61.</p>
+    <p>A 12-megapixel photo is cut into superpixels in 2.3 seconds on my laptop.</p>
+  </section>
+  <section class="priv">
+    <h2>Images that must not leave the building</h2>
+    <p>The tool page blocks all network requests, and you can check that in its first lines. Or download the file, unplug the network and open it by double click.</p>
+    <p>Chrome and Edge save straight into your folder. Firefox keeps the work in the browser and gives you a zip. For research and training data, not for diagnosis or treatment.</p>
+  </section>
+  </div>
+  <section class="who">
+    <div><h2>Made by Marc Peters</h2><p>I develop machine-vision software in Aachen. Something missing? You can <a href="https://github.com/marcadrianpeters/superpixel_labeling_tool/issues">open an issue on GitHub</a> or write to me on <a href="https://www.linkedin.com/in/marc-adrian-peters-345884270">LinkedIn</a>. The <a href="https://github.com/marcadrianpeters/superpixel_labeling_tool">source code</a> is on GitHub.</p></div>
+  </section>
+</main>
+<footer><a href="notice.html">Legal notice</a><a href="privacy.html">Privacy</a></footer>
+<script src="demo.js"></script>
+</body></html>

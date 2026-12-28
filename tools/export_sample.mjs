@@ -1,0 +1,5 @@
+// Labels two example images in the real app and saves the exported zip: node tools/export_sample.mjs <out.zip>
+import { start, ready } from '../test/browser.mjs'; const t = await start(), { p } = t; await p.click('#demo'); await p.waitForFunction(() => window.__sp.S.cur, null, { timeout: 20000 }); await ready(p);
+const b = await p.locator('#over').boundingBox(), dab = async (k, x, y) => { await p.keyboard.press(k); await p.mouse.move(b.x + b.width * x, b.y + b.height * y); await p.mouse.down(); await p.mouse.move(b.x + b.width * x + 30, b.y + b.height * y + 20, { steps: 4 }); await p.mouse.up(); };
+await dab('1', .1, .3); await dab('2', .4, .3); await dab('3', .53, .5); await p.waitForTimeout(500); await p.keyboard.press('Enter'); await p.keyboard.press('ArrowRight'); await ready(p); await p.waitForSelector('#sugBtns:not([hidden])'); await p.keyboard.press('Enter'); await p.waitForTimeout(200);
+const [d] = await Promise.all([p.waitForEvent('download', { timeout: 60000 }), p.click('#export')]); await d.saveAs(process.argv[2]); console.log(await p.textContent('#toast'), t.errors); await t.stop();

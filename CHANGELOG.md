@@ -1,10 +1,11 @@
 # Changelog
 
-## [v0.1.0] - 2025-07-05
-### Added
-- PyPI publishing via GitHub Actions to realize pip install support
-- About window in GUI
+## 0.5.1 - 2026-12-28
+New program: one HTML file for the browser instead of the PyQt6 program.
+- Several classes in one pass
+- The rest of the image is proposed from a few strokes
+- COCO export next to the PNG masks
+- Opens folders of 0.1.1
 
-## [v0.1.1] - 2025-07-05
-### Fixed
-- Release pipeline
+## 0.1.1 - 2025-07-05
+Python version, last release. Kept on the branch `python`.

@@ -1,144 +1,58 @@
-# Superpixel Labeling Tool
+# Superpixel labeling tool
 
-This project provides an interactive GUI to accelerate image annotation using superpixel segmentation. It uses SLIC-based superpixels to divide images into coherent regions, enabling users to label entire segments instead of individual pixels - significantly reducing annotation time and effort.
+Make segmentation masks from a few brush strokes. It runs in the browser, and your images stay on your computer.
 
-![Superpixel GUI Screenshot](assets/screenshot.png)
+![Three strokes on a leaf picture, then the rest is proposed and accepted](assets/stroke.gif)
 
----
+**[Try it in the browser](https://marcadrianpeters.github.io/superpixel_labeling_tool/)** or [download the one HTML file](https://github.com/marcadrianpeters/superpixel_labeling_tool/releases/latest/download/superpixel.html) and open it by double click. Nothing to install.
 
-## Features
+## How it works
+1. Open a folder with images: PNG, JPEG, TIFF, WebP, BMP or GIF, also 16 bit.
+2. Paint a little of each class. Strokes snap to superpixels, or paint exact pixels.
+3. The rest is proposed as stripes. Press Enter to accept, or paint over what is wrong.
 
-- PyQt6-based GUI for efficient, manual region labeling using superpixels.  
-- Batch-compatible pre-segmentation pipeline using SLIC.  
-- Optional overlay visualization to aid labeling accuracy.  
-- Jupyter and CLI support for preprocessing.  
-- Parallel processing support for faster segmentation.  
-- Progress logging in `label_log.csv`.  
-- Auto-save on close, Ctrl+S, and after each frame.  
-- Installable via pip or available as standalone binaries.  
+Finished images improve the next proposal. A new folder starts with the classes Background, Skin and Wound. Rename them or add your own.
 
-> **Note:** This tool is designed for binary segmentation labeling. Multi-class annotation is supported through multiple runs, each targeting a different class.
+## What you get
+In your folder:
+- `labels/<image>.png`: 8-bit grey, the pixel value is the class number, 0 = not labelled
+- `superpixel_masks/<image>.png`: the superpixels, 16-bit grey
+- `labels/time.csv`: working time per image
+- `superpixel.json`: classes, progress, working time
+- `export/`, after Export: masks, `coco.json` (run-length masks), `classes.txt`, `time.csv`
 
----
+If `a.jpg` and `a.png` lie side by side, their masks are called `a.jpg.png` and `a.png.png`. `tools/check_export.py` opens an export with OpenCV and pycocotools and compares every pixel (needs `opencv-python pycocotools pillow numpy`). Phone photos are labelled upright, as you see them. OpenCV reads them the same way; with Pillow use `ImageOps.exif_transpose`.
 
-## Quick Start Options
+Chrome and Edge write straight into your folder. Firefox keeps the work in the browser, and Export gives you a zip.
 
-### **Option 1:** Use via PyPI (Recommended for Python Users)
+## Privacy
+The page blocks all network requests. To check: open the file in a text editor and look for `connect-src 'none'` near the top, or unplug the network and use it.
 
-```bash
-pip install superpixel_labeling_tool
+## Brush actions per image
+Brush actions a simulated user needs to reach the same mask quality, median of six computer-generated pictures (`node tools/measure.mjs 6 hard`). The last column starts with the second image:
+
+| By hand, with superpixels | With proposals | With proposals, after earlier images |
+|---|---|---|
+| 35.5 | 6 | 1 |
+
+Real photos will be harder. Check small classes before you accept: when proposals were learned only from earlier pictures, the overlap (IoU) for a small spot was 0.90 on average and 0.61 at worst (`node tools/transfer.mjs`).
+
+## Limits
+- One class per pixel, no overlapping objects.
+- On a phone you can try the example. For your own folders use a computer.
+- Exporting 48-megapixel pictures takes about 10 seconds.
+- For research and training data, not for diagnosis or treatment.
+
+## Build and test
 ```
-
-Then run:
-
-- **GUI**:  
-  ```bash
-  superpixel_labeling_tool
-  ```
-
-- **CLI for preprocessing**:  
-  ```bash
-  run_superpixel_segmentation /path/to/dataset --pixels_per_superpixel 150
-  ```
-
----
-
-### **Option 2:** Use Prebuilt Executables (No Python Required)
-
-Download the latest release from the [Releases page](https://github.com/marcadrianpeters/superpixel_labeling_tool/releases):
-
-1. **Download**  
-   - **Linux:** `superpixel_labeling_tool-linux`  
-   - **Windows:** `superpixel_labeling_tool.exe`
-
-2. **Make executable (Linux)**  
-   ```bash
-   chmod +x superpixel_labeling_tool-linux
-   ```
-
-3. **Run**  
-   - **Linux:** `./superpixel_labeling_tool-linux`  
-   - **Windows:** Double-click `superpixel_labeling_tool.exe`
-
-> On Windows, a security warning may appear. Click **“Run anyway”** to proceed.
-
-4. **Select Your Dataset Folder**  
-   The folder must contain an `input/` subdirectory with images.
-
----
-
-## GUI Controls
-
-- **Left-click:** Select/deselect superpixel.  
-- **Right-click drag:** Brush select.  
-- **D:** Change brush mode.  
-- **F:** Fill enclosed holes.  
-- **X:** Toggle superpixel boundary visibility.  
-- **C:** Toggle segmentation mask visibility.  
-- **R + Drag on image:** Regenerate superpixels in selected region.  
-- **<- / -> (Arrow keys):** Navigate images.  
-- **Space:** Pause/unpause.
-
----
-
-## Dataset Structure & Workflow
-
-Your dataset must follow this structure:
-
+npm install
+npx playwright-core install chromium-headless-shell firefox
+npm test
 ```
-/path/to/dataset/
-├── input/                  # Required: input images
-├── superpixel_masks/       # Optional: generated via CLI or GUI
-└── segmentation_masks/     # Created by GUI for labeled output
-```
+The code is in `src/`. The build writes the page and the single file to `docs/`.
 
-### **Step 1**: Precompute Superpixels (Optional)
+## The earlier Python version
+The PyQt6 program (0.1.1) is on the branch [`python`](https://github.com/marcadrianpeters/superpixel_labeling_tool/tree/python). Its folders open in this version: old labels come in as the class Object, and the old files are not changed.
 
-```bash
-run_superpixel_segmentation /path/to/dataset --pixels_per_superpixel 150 --num_workers 4
-```
-
-> If `superpixel_masks/` is missing, you can generate them via **R + drag** in the GUI.
-
-### **Step 2:** Launch the GUI
-
-```bash
-superpixel_labeling_tool
-```
----
-
-## From Source (for Developers)
-
-### **Prerequisites:**
-
-- Python 3.12
-- Git
-
-### **Setup:**
-
-Clone the repo and run:
-
-#### Linux/macOS
-
-```bash
-bash install_env.sh
-source .venv/bin/activate
-```
-
-#### Windows (PowerShell)
-
-```powershell
-.\setup.ps1
-.\.venv\Scripts\Activate.ps1
-```
-
-> If scripts are blocked, use:
-> ```powershell
-> Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-> ```
-
----
-
-## Licensing Notice
-
-This project uses open-source packages, including libraries under the [GPLv3 License](https://www.gnu.org/licenses/gpl-3.0.en.html). Redistribution of modified versions must comply with GPLv3 terms.
+## Licence
+[MIT](LICENSE). The HTML file contains [UTIF2](https://github.com/photopea/UTIF.js) (MIT) and [pako](https://github.com/nodeca/pako) (MIT and Zlib). The Python version stays under GPL-3.0.

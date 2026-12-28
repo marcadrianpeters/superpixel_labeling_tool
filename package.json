@@ -1,0 +1,19 @@
+{
+  "name": "superpixel-labeling-tool",
+  "private": true,
+  "version": "0.5.1",
+  "description": "Segmentation masks from a few brush strokes, in the browser",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node build.mjs && node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "utif2": "4.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright-core": "1.64.1"
+  }
+}

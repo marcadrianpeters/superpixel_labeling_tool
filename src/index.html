@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' blob:; worker-src blob:; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Superpixel labeling tool</title><style>/*CSS*/</style></head>
+<body class="empty">
+<header>
+  <div class="menu"><button id="folder" aria-haspopup="true"><svg><use href="#i-folder"/></svg><span id="project">Open folder</span><i>▾</i></button><div class="pop" id="folderPop" hidden></div></div>
+  <div class="nav"><button id="prev" title="Previous image (←)"><svg><use href="#i-left"/></svg></button><b id="name">No image</b><span id="pos"></span><button id="next" title="Next image (→)"><svg><use href="#i-right"/></svg></button></div>
+  <div class="end"><span id="time" title="Working time on this image. Stops while you pause and while superpixels are made."></span><span id="state"></span><button id="reload" title="Read this folder again from the disk"><svg><use href="#i-reload"/></svg></button><button id="save" title="Save now (Ctrl S). Saving also happens by itself."><svg><use href="#i-save"/></svg></button><button id="export">Export</button><button id="help" title="Keys (?)">?</button></div>
+</header>
+<main>
+  <nav id="tools">
+    <button data-tool="paint" title="Paint (B)"><svg><use href="#i-brush"/></svg><span>Paint</span><kbd>B</kbd></button>
+    <button data-tool="erase" title="Erase (E), or the right mouse button at any time"><svg><use href="#i-erase"/></svg><span>Erase</span><kbd>E</kbd></button>
+    <button data-tool="line" title="Line (L): click corners. Click the first one to fill the shape, Enter ends an open line"><svg><use href="#i-line"/></svg><span>Line</span><kbd>L</kbd></button>
+    <button data-tool="pieces" title="New superpixels (R): drag a box where they should be finer"><svg><use href="#i-pieces"/></svg><span>Pieces</span><kbd>R</kbd></button>
+    <button data-tool="hand" title="Move the picture (H), or hold Space"><svg><use href="#i-hand"/></svg><span>Move</span><kbd>H</kbd></button>
+    <hr><button id="undo" title="Undo (Ctrl Z)"><svg><use href="#i-undo"/></svg><span>Undo</span></button><button id="redo" title="Redo (Ctrl Y)"><svg><use href="#i-redo"/></svg><span>Redo</span></button><button id="fit" title="Whole picture (F)"><svg><use href="#i-fit"/></svg><span>Fit</span></button>
+  </nav>
+  <section id="stage"><canvas id="over"></canvas>
+    <div id="busy" role="status" hidden><i></i><span></span><progress max="1"></progress><button>Cancel</button></div><div id="fail" role="alert" hidden><p id="failText"></p><button class="go" id="retry">Try again</button></div><div id="hint" hidden><span></span><button class="link" id="hintDo"></button><button id="hintClose" aria-label="Close this line" title="Close">×</button></div><div id="toast" role="status" hidden></div>
+    <div id="start"><h1>Label images, piece by piece</h1><p>Your images stay on this device. This page has no way to send them.</p><div id="startBtns"><button class="go" id="open1">Open image folder</button><button id="demo">Try the example</button></div><div id="recent"></div></div>
+  </section>
+  <div id="opts">
+    <div data-for="paint erase line"><span class="seg" id="snap"><button data-v="1">Superpixels</button><button data-v="0">Pixels</button></span><label title="[ and ], or Shift and wheel">Size <input type="range" id="size" min="0" max="100" value="0"><output id="sizeOut"></output></label><button id="protect" aria-pressed="false" title="Painting leaves labelled pixels alone (K)"><svg><use href="#i-lock"/></svg>Keep labels</button><button id="endLine" hidden>End line</button></div>
+    <div data-for="pieces" hidden><span id="boxHint">Drag a box, or take the</span><button id="whole">Whole image</button><label>Number <input type="number" id="count" min="1" max="60000" step="10"></label><label>Compact <input type="range" id="compact" min="0" max="40" value="10"><output id="compactOut"></output></label><button id="auto" aria-pressed="true">Auto</button><button id="revert" hidden>Take back</button></div>
+  </div>
+  <aside>
+    <div id="classes"></div><button id="more" aria-expanded="false">More</button><button id="addClass" title="Add a class">+ Class</button>
+    <button id="rest" title="Give all open pixels the chosen class (G)">Fill the rest</button>
+    <hr>
+    <div class="layers"><button id="lLabels" aria-pressed="true" title="Show labels (hold V to see only the image)">Labels</button><button id="lEdges" aria-pressed="true" title="Show superpixel borders (W)">Borders</button><button id="photo" aria-pressed="false" title="Only the photo: click, or hold V">Photo</button><button id="lOpen" aria-pressed="false" title="Mark pixels without a label (O)">Open</button></div>
+    <label class="row">Opacity <input type="range" id="alpha" min="0" max="100" value="45"></label>
+    <hr>
+    <div id="helper"><button id="suggest" aria-pressed="true" title="Learns from your strokes and proposes the rest, striped (S)">Suggestions<i></i></button><p id="sugState"></p><button id="small" hidden title="Go through small pieces that may be left over (N)"></button><div id="sugBtns" hidden><button class="go" id="accept" title="Turn all stripes into labels (Enter)">Accept <kbd>↵</kbd></button></div></div>
+  </aside>
+</main>
+<footer id="strip"></footer>
+<dialog id="keys"><h2>Keys</h2><dl></dl><form method="dialog"><button class="go">Close</button></form></dialog>
+<dialog id="about"><h2>About this computer</h2><dl id="facts"></dl><div id="steps"><h3>Turn on the graphics card</h3><p>Chrome: Settings, System, “Use graphics acceleration when available”, then Relaunch.</p><p>Edge: Settings, System and performance, “Use graphics acceleration when available”, then Restart.</p><p>Firefox: Settings, General, Performance: untick “Use recommended performance settings”, tick “Use hardware acceleration when available”, then restart Firefox.</p><p>Is it on already? Then a new graphics driver often helps.</p></div><form method="dialog"><button type="button" id="copyFacts">Copy</button><button class="go">Close</button></form></dialog>
+<input type="file" id="pick" webkitdirectory multiple hidden>
+<svg id="sprites" hidden><defs>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h6l2 2h10v11H3z"/></symbol><symbol id="i-left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol><symbol id="i-right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+<symbol id="i-reload" viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2-5M19 3v5h-5"/></symbol><symbol id="i-save" viewBox="0 0 24 24"><path d="M4 4h13l3 3v13H4zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+<symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4L10.5 13.5M9 13a3.5 3.5 0 0 0-3.500 3.500C5.500 18.500 4 19.500 3 20c4 .8 9-.2 9-4z"/></symbol><symbol id="i-erase" viewBox="0 0 24 24"><path d="M9 20L3.500 14.500 14 4l6 6-10 10zM8 9.800l6.200 6.200M9 20h12"/></symbol>
+<symbol id="i-line" viewBox="0 0 24 24"><path d="M5 18L10 6l9 7"/><circle cx="5" cy="18" r="2"/><circle cx="10" cy="6" r="2"/><circle cx="19" cy="13" r="2"/></symbol>
+<symbol id="i-pieces" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 10l6 1 3-7M10 11l-2 9M10 11l6 2 4-3M16 13l-1 7"/></symbol>
+<symbol id="i-hand" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18M12 3l-2.500 2.500M12 3l2.500 2.500M12 21l-2.500-2.500M12 21l2.500-2.500M3 12l2.500-2.500M3 12l2.500 2.500M21 12l-2.500-2.500M21 12l-2.500 2.500"/></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><path d="M8 5L4 9l4 4M4 9h10a5 5 0 0 1 0 10H9"/></symbol><symbol id="i-redo" viewBox="0 0 24 24"><path d="M16 5l4 4-4 4M20 9H10a5 5 0 0 0 0 10h5"/></symbol>
+<symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol><symbol id="i-lock" viewBox="0 0 24 24"><path d="M6 11h12v9H6zM8.500 11V8a3.500 3.500 0 0 1 7 0v3"/></symbol>
+</defs></svg>
+<script>/*JS*/</script></body></html>
